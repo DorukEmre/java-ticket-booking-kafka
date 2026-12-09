@@ -23,6 +23,8 @@ services:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_USER=${MYSQL_USER}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE_CATALOG=${MYSQL_DATABASE_CATALOG}
+      - MYSQL_DATABASE_ORDER=${MYSQL_DATABASE_ORDER}
     volumes:
       - ./infrastructure/mysql/init-db-user.sh:/docker-entrypoint-initdb.d/init-db-user.sh
       - db-data:/var/lib/mysql
@@ -58,7 +60,7 @@ services:
     image: ticket-gatewayapi-dev
     working_dir: /app/gatewayapi
     expose: [8000]
-    command: ["mvn", "-Pdev", "spring-boot:run"]
+    command: ["./mvnw", "-Pdev", "spring-boot:run"]
     environment:
       SERVER_PORT: "8000"
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
@@ -108,7 +110,7 @@ services:
     image: ticket-cart-service-dev
     working_dir: /app/cart-service
     expose: [8081]
-    command: ["mvn", "spring-boot:run"]
+    command: ["./mvnw", "spring-boot:run"]
     depends_on:
       ticket-redis-dev:
         condition: service_started
@@ -136,7 +138,7 @@ services:
     image: ticket-order-service-dev
     working_dir: /app/order-service
     expose: [8082]
-    command: ["mvn", "spring-boot:run"]
+    command: ["./mvnw", "spring-boot:run"]
     depends_on:
       ticket-mysql-dev:
         condition: service_healthy

@@ -1,6 +1,7 @@
 SHELL	= /bin/sh
 
 NAME	= ticket-booking
+MVNW	= $(CURDIR)/backend/mvnw
 
 # Parse .env file and fail if not found
 -include .env
@@ -31,11 +32,13 @@ deploy_backend: update_repo build_jars
 
 # Produce common-library artifact and install into local repo
 common_jar:
-	cd backend/ticketing-common-library && mvn clean install -DskipTests
+# 	cd backend/ticketing-common-library && $(MVNW) clean install -DskipTests
+	cd backend && $(MVNW) clean install -DskipTests \
+	  -pl ticketing-common-library -am
 
 # Produce backend jar artifacts
 build_jars:
-	cd backend && mvn clean package -DskipTests
+	cd backend && $(MVNW) clean package -DskipTests
 
 
 # Clean / build frontend
@@ -77,7 +80,7 @@ local_prod: build_frontend_localprod build_jars
 # Maintenance tasks
 
 clean: clean_frontend
-	cd backend && sudo mvn clean
+	cd backend && sudo $(MVNW) clean
 
 down_dev:
 	docker compose --project-name ticketbooking_dev \
