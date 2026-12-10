@@ -27,7 +27,8 @@ deploy_backend: update_repo build_jars
 	  -f docker-compose.prod.yml build
 	docker compose --project-name ticketbooking_prod \
 	  -f docker-compose.prod.yml up -d
-	docker image prune -f
+
+deploy_full: update_repo prod_detached
 
 
 # Produce common-library artifact and install into local repo
