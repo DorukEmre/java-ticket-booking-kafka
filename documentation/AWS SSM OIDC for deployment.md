@@ -2,10 +2,12 @@
 
 ## Remote, verify amazon-ssm-agent is running
 
-``` bash
+```bash
 sudo systemctl status snap.amazon-ssm-agent.amazon-ssm-agent.service
 ```
+
 or
+
 ```
 sudo snap services amazon-ssm-agent
 ```
@@ -18,14 +20,15 @@ sudo snap stop amazon-ssm-agent
 sudo snap restart amazon-ssm-agent
 ```
 
-
 ## Local, AWS CLI:
+
 Install:
+
 ```
 https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 ```
 
-``` bash
+```bash
 aws --version
 
 aws ec2 describe-instances
@@ -35,7 +38,6 @@ aws iam list-users
 aws configure get region
 ```
 
-
 ## AWS Console, create IAM role for GitHub Actions using OIDC
 
 - new IAM role: `GitHubRepo-<OWNER>-<REPO>-deploy-role` Web Identity
@@ -43,7 +45,8 @@ aws configure get region
   - Audience: `sts.amazonaws.com`
 
 It will create a trust entiy for the provider:
-``` json
+
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -64,40 +67,32 @@ It will create a trust entiy for the provider:
 }
 ```
 
-
 ## Add IAM policy for GitHub Actions (minimal SSM permissions)
 
 Name: `GitHubSSMDeployPolicy`
 
 Replace:
+
 - <REGION>: AWS region where the instance is located
 - <ACCOUNT_ID>: AWS account number
 - <INSTANCE_ID>: Identifier for the EC2 instance
 
-``` json
+```json
 {
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Sid": "AllowSendCommandToSpecificInstances",
-            "Effect": "Allow",
-            "Action": [
-                "ssm:SendCommand",
-                "ssm:GetCommandInvocation"
-            ],
-            "Resource": [
-                "*"
-            ]
-        },
-        {
-            "Sid": "AllowDescribeInstancesAndSSM",
-            "Effect": "Allow",
-            "Action": [
-                "ssm:DescribeInstanceInformation",
-                "ec2:DescribeInstances"
-            ],
-            "Resource": "*"
-        }
-    ]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowSendCommandToSpecificInstances",
+      "Effect": "Allow",
+      "Action": ["ssm:SendCommand", "ssm:GetCommandInvocation"],
+      "Resource": ["*"]
+    },
+    {
+      "Sid": "AllowDescribeInstancesAndSSM",
+      "Effect": "Allow",
+      "Action": ["ssm:DescribeInstanceInformation", "ec2:DescribeInstances"],
+      "Resource": "*"
+    }
+  ]
 }
 ```
